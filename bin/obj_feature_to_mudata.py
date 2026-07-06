@@ -25,7 +25,14 @@ type_mapping = {
     "integer": int,
     "float": float,
 }
-nullable_boolean_values = frozenset({"", False, True})
+# a little hacky but a reasonable enough way to do this
+nullable_boolean_values = frozenset(
+    [
+        frozenset({"", False, True}),
+        frozenset({"", True}),
+        frozenset({"", False}),
+    ]
+)
 
 
 def subset_df_cols(
@@ -187,7 +194,7 @@ def read_convert_tsv(input_dir: Path):
         if isinstance(item, np.ndarray):
             continue
         for column in item.columns:
-            if set(item.loc[:, column]) == nullable_boolean_values:
+            if set(item.loc[:, column]) in nullable_boolean_values:
                 # found nullable boolean
                 new_arr = [item if isinstance(item, bool) else None for item in item[column]]
                 item[column] = pd.array(new_arr)
